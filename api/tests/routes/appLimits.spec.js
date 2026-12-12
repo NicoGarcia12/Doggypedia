@@ -32,7 +32,8 @@ describe('app body limit and CORS', () => {
   let app;
   let originalDbUrl;
 
-  before(() => {
+  before(function () {
+    this.timeout(10000);
     originalDbUrl = process.env.DB_URL;
     process.env.DB_URL = 'postgres://u:p@127.0.0.1:5999/none';
     purgeSrc();

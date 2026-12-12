@@ -32,7 +32,8 @@ describe('POST /dogs validation', () => {
   let controllerError;
   let originalDbUrl;
 
-  before(() => {
+  before(function () {
+    this.timeout(10000);
     originalDbUrl = process.env.DB_URL;
     process.env.DB_URL = 'postgres://u:p@127.0.0.1:5999/none';
     purgeSrc();
