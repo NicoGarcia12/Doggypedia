@@ -1,31 +1,49 @@
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import style from "./detail.module.css";
 import { useEffect, useState } from "react";
 import axios from "axios";
-import { url } from "../../redux/actions";
-axios.defaults.baseURL = url;
+import Loading from "../../components/Loading/loading";
+import ErrorMessage from "../../components/ErrorMessage/errorMessage";
+import errorMessage from "../../utils/errorMessage";
 export default function Detail() {
-  const [dog, setDog] = useState([]);
+  const [dog, setDog] = useState(null);
+  const [error, setError] = useState(null);
   const { id } = useParams();
   const [temperament, setTemperament] = useState([]);
-  const navigate = useNavigate();
 
   useEffect(() => {
+    let active = true;
+    setDog(null);
+    setError(null);
     axios(`/dogs/${id}`)
       .then(({ data }) => {
-        setDog(data);
-        setTemperament(data.temperaments);
+        if (active) {
+          setDog(data);
+          setTemperament(data.temperaments);
+        }
       })
       .catch((error) => {
-        console.log(error);
-        alert(error.response.data);
-        navigate("/home");
+        if (active) {
+          setError(
+            errorMessage(
+              error,
+              "Could not load the dog. Please try again later."
+            )
+          );
+        }
       });
 
     return () => {
-      setDog({});
+      active = false;
     };
-  }, [id, navigate]);
+  }, [id]);
+
+  if (error) {
+    return <ErrorMessage text={error} />;
+  }
+  if (!dog) {
+    return <Loading text="Loading dog..." />;
+  }
 
   const image = isNaN(dog.id) ? dog.image : dog.image.url;
   const weight = isNaN(dog.id) ? dog.weight : dog.weight.metric;

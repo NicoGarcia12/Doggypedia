@@ -1,5 +1,7 @@
 import style from "./dogs.module.css";
 import Dog from "../Dog/dog";
+import Loading from "../Loading/loading";
+import ErrorMessage from "../ErrorMessage/errorMessage";
 import { useDispatch, useSelector } from "react-redux";
 import {
   change_page,
@@ -18,6 +20,8 @@ export default function Dogs() {
   let currentPage = useSelector((state) => state.currentPage);
   const temperaments = useSelector((state) => state.allTemperaments);
   const filtersChosen = useSelector((state) => state.filtersChosen);
+  const loading = useSelector((state) => state.dogsPending > 0);
+  const error = useSelector((state) => state.dogsError);
   const [name, setName] = useState();
   const [filtersChosenLocal, setfiltersChosenLocal] = useState({
     temperamentChosen: "",
@@ -163,14 +167,35 @@ export default function Dogs() {
         <input type="text" value={name} onChange={handleSearchName} />
         {/*  Cada vez que voy cambiando de nombre le aplico la función. El valor del name es el del estado local */}
       </div>
-      <div className={style.dogsContainer}>
-        {dogsMostrados.length === 0 ? ( // Si los perros que debo mostrar son 0, muestro un msje de que no fueron encontrados perros con lo pedido
-          <label>Dogs not found</label>
+      <div className={style.results}>
+        {loading && (
+          // Si ya hay perros en pantalla el indicador va superpuesto, para que el listado no salte en cada búsqueda
+          <div
+            className={
+              dogsMostrados.length > 0 ? style.loadingOverlay : undefined
+            }
+          >
+            <Loading text="Loading dogs..." />
+          </div>
+        )}
+        {error ? (
+          <ErrorMessage text={error} />
         ) : (
-          dogsMostrados.map((dog, index) => {
-            // Si encontré perros, empiezo a hacer un mapeo de cada perro retornando el componente Dog con este perro. Serán máximo 8 por la cantidad que hay por página
-            return <Dog key={index} dog={dog} />;
-          })
+          <div
+            className={
+              loading
+                ? `${style.dogsContainer} ${style.stale}`
+                : style.dogsContainer
+            }
+            aria-busy={loading}
+          >
+            {dogsMostrados.length === 0
+              ? !loading && <label>Dogs not found</label> // Si los perros que debo mostrar son 0, muestro un msje de que no fueron encontrados perros con lo pedido
+              : dogsMostrados.map((dog, index) => {
+                  // Si encontré perros, empiezo a hacer un mapeo de cada perro retornando el componente Dog con este perro. Serán máximo 8 por la cantidad que hay por página
+                  return <Dog key={index} dog={dog} />;
+                })}
+          </div>
         )}
       </div>
       <div className={style.pagination}>

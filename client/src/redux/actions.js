@@ -7,31 +7,53 @@ export const LOAD_TEMPERAMENTS = "LOAD_TEMPERAMENTS";
 export const CHANGE_PAGE = "CHANGE_PAGE";
 export const SEARCH_NAME = "SEARCH_NAME";
 export const COMBINED_FILTERS = "COMBINED_FILTERS";
+export const DOGS_PENDING = "DOGS_PENDING";
+export const DOGS_ERROR = "DOGS_ERROR";
+export const TEMPERAMENTS_PENDING = "TEMPERAMENTS_PENDING";
+export const TEMPERAMENTS_ERROR = "TEMPERAMENTS_ERROR";
 
-export const url = "https://doggypedia.onrender.com"; // CAMBIAR EN GITHUB a https://doggypedia.onrender.com o http://localhost:3001
-axios.defaults.baseURL = url;
+axios.defaults.baseURL = process.env.REACT_APP_API_URL;
 
 export const peticionDogs = () => {
   const endpoint = "/dogs";
   return (dispatch) => {
-    axios(endpoint).then(({ data }) => {
-      return dispatch({
-        type: PETICION_DOGS,
-        payload: data,
+    dispatch({ type: DOGS_PENDING });
+    axios(endpoint)
+      .then(({ data }) => {
+        return dispatch({
+          type: PETICION_DOGS,
+          payload: data,
+        });
+      })
+      .catch(() => {
+        return dispatch({
+          type: DOGS_ERROR,
+          payload: "Could not load the dogs. Please try again later.",
+        });
       });
-    });
   };
 };
 
 export const loadTemperaments = () => {
   const endpoint = "/temperaments";
-  return (dispatch) => {
-    axios(endpoint).then(({ data }) => {
-      return dispatch({
-        type: LOAD_TEMPERAMENTS,
-        payload: data,
+  return (dispatch, getState) => {
+    if (getState().temperamentsLoading) {
+      return;
+    }
+    dispatch({ type: TEMPERAMENTS_PENDING });
+    axios(endpoint)
+      .then(({ data }) => {
+        return dispatch({
+          type: LOAD_TEMPERAMENTS,
+          payload: data,
+        });
+      })
+      .catch(() => {
+        return dispatch({
+          type: TEMPERAMENTS_ERROR,
+          payload: "Could not load the temperaments. Please try again later.",
+        });
       });
-    });
   };
 };
 
@@ -73,6 +95,7 @@ export function orderDogs(ordenamiento) {
 export const searchName = (name) => {
   const endpoint = `/dogs?name=${name}`;
   return (dispatch) => {
+    dispatch({ type: DOGS_PENDING });
     axios(endpoint)
       .then(({ data }) => {
         return dispatch({
@@ -81,9 +104,15 @@ export const searchName = (name) => {
         });
       })
       .catch((error) => {
+        if (error.response?.status === 404) {
+          return dispatch({
+            type: SEARCH_NAME,
+            payload: [],
+          });
+        }
         return dispatch({
-          type: SEARCH_NAME,
-          payload: error.response.data,
+          type: DOGS_ERROR,
+          payload: "Could not search the dogs. Please try again later.",
         });
       });
   };
