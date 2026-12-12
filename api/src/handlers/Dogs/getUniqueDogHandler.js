@@ -2,15 +2,19 @@ const {
   getUniqueDogAPIController,
   getUniqueDogBDController,
 } = require("../../controllers/Dogs/getUniqueDogController");
+const integerId = /^\d+$/;
+const uuidId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 const getUniqueDogHandler = async (req, res) => {
   try {
     const { id } = req.params;
     let response;
-    let valor = isNaN(id) ? "BD" : "API";
-    if (valor === "BD") {
+    if (integerId.test(id)) {
+      response = await getUniqueDogAPIController(id);
+    } else if (uuidId.test(id)) {
       response = await getUniqueDogBDController(id);
     } else {
-      response = await getUniqueDogAPIController(id);
+      return res.status(400).json("Invalid id: it must be an integer or a UUID");
     }
     return res.status(200).json(response);
   } catch (error) {

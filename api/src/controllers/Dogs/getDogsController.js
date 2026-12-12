@@ -24,8 +24,8 @@ const getDogsControllerName = async (name) => {
 };
 
 const getDogsControllerNotName = async () => {
-  dogsDataAPI = (await getDogsAPI()).data;
-  dogsDataBD = await getDogsBD();
+  const dogsDataAPI = (await getDogsAPI()).data;
+  const dogsDataBD = await getDogsBD();
   let output = [];
   if (dogsDataAPI) {
     output.push(...dogsDataAPI);
