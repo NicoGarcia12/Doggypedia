@@ -1,251 +1,134 @@
-![HenryLogo](https://d31uz8lwfmyn8g.cloudfront.net/Assets/logo-henry-white-lg.png)
+# Doggypedia
 
-# **DOGS** | Proyecto Individual
+SPA para explorar razas de perros. Combina las razas de [TheDogAPI](https://thedogapi.com) con las que crea cada usuario, guardadas en PostgreSQL.
 
-## **📌 OBJETIVOS**
+Nació como proyecto individual del bootcamp Henry.
 
--  Construir una Single Page Application utlizando las tecnologías: **React**, **Redux**, **Node**, **Express** y **Sequelize**.
--  Poner en práctica recursos básicos de estilos y diseño (UX : UI).
--  Afirmar y conectar los conceptos aprendidos en la carrera.
--  Aprender mejores prácticas.
--  Aprender y practicar el workflow de GIT.
--  Utilizar y practicar testing.
+## Demo
 
-<br />
+- App: https://doggypedia-pi.vercel.app (front en Vercel)
+- API: https://doggypedia.onrender.com (Render)
 
----
+> **La primera carga puede tardar cerca de un minuto.** La API está en el plan gratis de Render, que la duerme cuando no recibe tráfico; el primer pedido la despierta.
 
-## **⏱ HORARIOS Y FECHAS**
+![Home de Doggypedia: grilla de tarjetas de razas con foto, temperamentos y peso, con paginación, filtros por temperamento y origen, orden y búsqueda por nombre](docs/screenshots/home.png)
 
-El proyecto individual tiene una duración máxima de tres semanas. Se inicia la primera semana con un Kick-Off, y se agendará una corrección personalizada la última semana.
+## Qué se puede hacer
 
-En el caso de completar todas las tareas antes de dicho lapso se podrá avisar a su instructor para coordinar una fecha de presentación del trabajo (DEMO).
+- Ver todas las razas en un listado paginado de a 8.
+- Filtrar por temperamento y por origen (`API` = TheDogAPI, `BD` = creadas en la base). Los dos filtros se combinan.
+- Ordenar alfabéticamente (A-Z, Z-A) o por peso (ascendente o descendente).
+- Buscar por nombre mientras escribís.
+- Ver el detalle de una raza: imagen, altura, peso, temperamentos y esperanza de vida.
+- Crear una raza con un formulario que valida nombre, URL de imagen, rangos de altura, peso y años de vida, y al menos un temperamento. La API vuelve a validar el body antes de guardarlo.
 
-<br />
+## Stack
 
----
+| Capa   | Tecnologías                                                                        |
+| ------ | ---------------------------------------------------------------------------------- |
+| Front  | React 18, Redux + redux-thunk, React Router 6, CSS Modules, Create React App, axios |
+| Back   | Node, Express 4, Sequelize 6, PostgreSQL                                           |
+| Tests  | API: mocha + chai + supertest. Cliente: Jest + React Testing Library               |
+| Deploy | Vercel (front) + Render (API)                                                      |
+| CI     | GitHub Actions                                                                     |
 
-## **⚠️ IMPORTANTE**
+El repo tiene dos proyectos independientes: `api/` y `client/`.
 
-Es necesario contar minimamente con la última versión estable de NodeJS y NPM. Asegúrate de contar con ella para poder instalar correctamente las dependecias necesarias para correr el proyecto. Actualmente las versiónes necesarias son:
+## API
 
--  **Node**: 12.18.3 o mayor
--  **NPM**: 6.14.16 o mayor
+| Método | Ruta                | Qué hace                                                                                                                                                       |
+| ------ | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/dogs`             | Todas las razas: TheDogAPI + base de datos.                                                                                                                    |
+| GET    | `/dogs?name=texto`  | Razas cuyo nombre contiene `texto`, en las dos fuentes. 404 si no hay ninguna.                                                                                 |
+| GET    | `/dogs/:id`         | Detalle de una raza. ID entero = TheDogAPI; UUID = base de datos. 404 si el ID no existe; 400 si no es entero ni UUID.                                         |
+| POST   | `/dogs`             | Crea una raza. Body JSON: `name`, `image` (URL http/https), `height_min`, `height_max`, `weight_min`, `weight_max`, `anios_min`, `anios_max`, `temperaments` (array de nombres). 400 si el body es inválido; 409 si el nombre ya existe; 413 si el body supera 100 KB. |
+| GET    | `/temperaments`     | Nombres de todos los temperamentos. Los toma de TheDogAPI y los guarda en la base.                                                                             |
 
-Para verificar que versión tienes instalada:
+## Cómo levantarlo en local
+
+### Requisitos
+
+- Node 22 o superior (con npm).
+- PostgreSQL con una base vacía para la app.
+- Una API key de [TheDogAPI](https://thedogapi.com).
+
+### API
 
 ```bash
-node -v
-npm -v
+cd api
+npm ci
 ```
 
-**ACLARACIÓN:** las dependencias actuales se encuentran en las versiones que venimos trabajando durante el bootcamp.
+Creá `api/.env` con tus valores:
 
--  **react**: 17.0.1
--  **react-dom**: 17.0.1
--  **react-router-dom**: 5.2.0
--  **redux**: 4.0.5
--  **react-redux**: 7.2.3
+```dotenv
+DB_URL=postgres://postgres:postgres@localhost:5432/dogs
+API_KEY=tu_api_key_de_thedogapi
+PORT=3001
+```
 
-Está permitido, **bajo tu responsabilidad**, actualizar las dependencias a versiones más actuales si lo deseas. Versiones mas actuales podrían presentar configuraciones diferentes respecto a las versiones en las que venimos trabajando durante el bootcamp.
+`PORT` es opcional (por defecto, 3001). Después:
 
-### **⛔️ Está rotundamente prohibido utilizar librerías externas para aplicar estilos a la SPA. Tendrás que utilizar CSS mediante algunas de las opciones vistas en el bootcamp (CSS, Legacy, Inline Styling, CSS Modules o Styled Components).**
+```bash
+npm start
+```
 
-<br />
+Al arrancar, Sequelize crea las tablas que falten en la base de `DB_URL`.
 
----
+### Cliente
 
-## **📋 PARA COMENZAR...**
+```bash
+cd client
+npm ci
+npm start
+```
 
-1. Deberás forkear este repositorio para tener una copia del mismo en tu cuenta personal de GitHub.
+Abre en `http://localhost:3000`. La URL de la API sale de `REACT_APP_API_URL`, que en local ya viene definida en [`client/.env.development`](client/.env.development) (`http://localhost:3001`); la referencia está en [`client/.env.example`](client/.env.example).
 
-2. Clona el repositorio en tu computadora para comenzar a trabajar. Este repositorio contiene un **`BoilerPlate`** con la estructura general del proyecto, tanto del servidor como del cliente. El boilerplate cuenta con dos carpetas: **`api`** y **`client`**. En estas carpetas estará el código del back-end y el front-end respectivamente.
+CORS solo acepta `http://localhost:3000` (además de la demo), así que el cliente tiene que correr en ese puerto.
 
-3. En la carpeta **`api`** deberás crear un archivo llamado: **`.env`** que tenga la siguiente forma:
+## Tests
 
-   ```env
-       DB_USER=usuariodepostgres
-       DB_PASSWORD=passwordDePostgres
-       DB_HOST=localhost
-   ```
+`npm test` termina solo, sin modo watch, tanto en `api/` como en `client/`.
 
-4. Reemplazar **`usuariodepostgres`** y **`passwordDePostgres`** con tus propias credenciales para conectarte a postgres. Este archivo va ser ignorado en la subida a github, ya que contiene información sensible (las credenciales).
+Los tests de la API usan su propia base, definida en `TEST_DB_URL`. Abortan con un mensaje claro si `TEST_DB_URL` no está definida o si apunta a la misma base que `DB_URL` (compara host, puerto y nombre de base). Si pasa el chequeo, los tests corren con `TEST_DB_URL` como `DB_URL`.
 
-5. Adicionalmente será necesario que crees, **desde psql (shell o PGAdmin)**, una base de datos llamada **`dogs`**. Si no realizas este paso de manera manual no podrás avanzar con el proyecto.
+Postgres de tests con Docker:
 
-<br />
+```bash
+docker run --name doggypedia-test-db -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=dogs_test -p 5433:5432 -d postgres:16
+```
 
----
+Correr los tests de la API en bash:
 
-## **📖 ENUNCIADO GENERAL**
+```bash
+cd api
+TEST_DB_URL=postgres://postgres:postgres@localhost:5433/dogs_test npm test
+```
 
-La idea de este proyecto es construir una aplicación web a partir de la API [**TheDogApi**](https://thedogapi.com/) y en la que se pueda:
+En PowerShell:
 
--  Buscar perros.
--  Visualizar la información de los perros.
--  Filtrarlos.
--  Ordenarlos.
--  Crear nuevos perros.
+```powershell
+cd api
+$env:TEST_DB_URL = "postgres://postgres:postgres@localhost:5433/dogs_test"
+npm test
+```
 
-⚠️ Para las funcionalidades de filtrado y ordenamiento NO se puede utilizar los endpoints de la API externa que ya devuelven los resultados filtrados u ordenados.
+Tests del cliente:
 
-**IMPORTANTE**: para poder utilizar la API es necesario crear una cuenta y obtener una ApiKey que luego deberá ser incluida en todos los request que hagamos. Esto se logra simplemente agregando **`?api_key={YOUR_API_KEY}`** al final de cada end-point. Agregar la clave en el archivo **`.env`** para que la misma no se suba al repositorio por cuestiones de seguridad.
+```bash
+cd client
+npm test
+```
 
-### **Únicos end-points que se pueden utilizar**
+### CI
 
--  [**TheDogApi**](https://api.thedogapi.com/v1/breeds)
--  **Search By 'Raza':** _"https://api.thedogapi.com/v1/breeds/search?q={raza_perro}"_
+El workflow [`CI`](.github/workflows/ci.yml) compila y prueba `api/` y `client/` en cada pull request y en cada push a `develop`, y falla si algo se rompe.
 
-<br />
+## Releases
 
----
+Cómo se versiona y publica: [RELEASING.md](RELEASING.md).
 
-<div align="center">
+## Autor
 
-## **📁 INSTRUCCIONES**
-
-</div>
-
-<br />
-
-### **🖱 BASE DE DATOS**
-
-Deberás crear dos modelos para tu base de datos. Una será para las razas de perros y la otra será para los temperamentos (pueden llevar el nombre que tu quieras). La relación entre ambos modelos debe ser de muchos a muchos. A continuación te dejamos **todas** las propiedades que debe tener cada modelo.
-
-**📍 MODELO 1 | Dogs**
-
--  ID.\*
--  Imagen.\*
--  Nombre.\*
--  Altura.\*
--  Peso.\*
--  Años de vida.\*
-
-<br />
-
-**📍 MODELO 2 | Temperaments**
-
--  ID.\*
--  Nombre.\*
-
-<br />
-
----
-
-<br />
-
-### **🖱 BACK-END**
-
-Para esta parte deberás construir un servidor utilizando **NodeJS** y **Express**. Tendrás que conectarlo con tu base de datos mediante **Sequelize**.
-
-Tu servidor deberá contar con las siguientes rutas:
-
-#### **📍 GET | /dogs**
-
--  Obtiene un arreglo de objetos, donde cada objeto es la raza de un perro.
-
-#### **📍 GET | /dogs/:idRaza**
-
--  Esta ruta obtiene el detalle de una raza específica. Es decir que devuelve un objeto con la información pedida en el detalle de un perro.
--  La raza es recibida por parámetro (ID).
--  Tiene que incluir los datos de los temperamentos asociadas a esta raza.
--  Debe funcionar tanto para los perros de la API como para los de la base de datos.
-
-#### **📍 GET | /dogs/name?="..."**
-
--  Esta ruta debe obtener todas aquellas razas de perros que coinciden con el nombre recibido por query. (No es necesario que sea una coincidencia exacta).
--  Debe poder buscarlo independientemente de mayúsculas o minúsculas.
--  Si no existe la raza, debe mostrar un mensaje adecuado.
--  Debe buscar tanto los de la API como los de la base de datos.
-
-#### **📍 POST | /dogs**
-
--  Esta ruta recibirá todos los datos necesarios para crear un nuevo perro y relacionarlo con los temperamentos asociados.
--  Toda la información debe ser recibida por body.
--  Debe crear la raza de perro en la base de datos, y esta debe estar relacionada con los temperamentos indicados (al menos uno).
-
-#### **📍 GET | /temperaments**
-
--  Obtiene todos los temperamentos existentes.
--  Estos deben ser obtenidos de la API (se evaluará que no haya hardcodeo). Luego de obtenerlos de la API, deben ser guardados en la base de datos para su posterior consumo desde allí.
-
-<br />
-
----
-
-<br />
-
-### **🖱 FRONT-END**
-
-Se debe desarrollar una aplicación utilizando **React** y **Redux** que contenga las siguientes vistas:
-
-**📍 LANDING PAGE |** deberás crear una página de inicio o bienvenida con:
-
--  Alguna imagen de fondo representativa al proyecto.
--  Botón para ingresar a la **`home page`**.
-
-<br />
-
-**📍 HOME PAGE |** la página principal de tu SPA debe contener:
-
--  SearchBar: un input de búsqueda para encontrar razas de perros por nombre.
--  Sector en el que se vea un listado de cards con los perros. Al iniciar deberá cargar los primeros resultados obtenidos desde la ruta **`GET /dogs`** y deberá mostrar su:
-   -  Imagen.
-   -  Nombre.
-   -  Temperamentos.
-   -  Peso.
--  Cuando se le hace click a una Card deberá redirigir al detalle de esa raza específica.
--  Botones/Opciones para **filtrar** por temperamentos, y por si su origen es de la API o de la base de datos (creados por nosotros desde el formulario).
--  Botones/Opciones para **ordenar** tanto ascendentemente como descendentemente las razas de perros por orden alfabético y por peso.
--  Paginado: el listado de razas de perros se hará por partes. Tu SPA debe contar con un paginado que muestre un total de 8 perros por página.
-
-**⚠️ IMPORTANTE**: se deben mostrar tanto las razas de perros traidas desde la API como así también las de la base de datos, pero **NO** está permitido almacenar en la base de datos las razas de perros de la API. **Solamente se pueden guardar aquellas creadas desde el form**.
-
-<br />
-
-**📍 DETAIL PAGE |** en esta vista se deberá mostrar toda la información específica de un perro:
-
--  ID.
--  Imagen.
--  Nombre.
--  Altura.
--  Peso.
--  Temperamentos.
--  Años de vida.
-
-<br />
-
-**📍 FORM PAGE |**: en esta vista se encontrará el formulario para crear una nueva raza de perro.
-
-Este formulario debe ser **controlado completamente con JavaScritp**. No se pueden utilizar validaciones HTML, ni utilizar librerías especiales para esto. Debe contar con los siguientes campos:
-
--  Nombre.
--  Altura **(diferenciar entre altura mínima y máxima de la raza)**.
--  Peso **(diferenciar entre peso mínimo y máximo de la raza)**.
--  Años de vida.
--  Posibilidad de seleccionar/agregar varios temperamentos en simultáneo.
--  Botón para crear la nueva raza.
-
-> [**IMPORANTE**]: es requisito que el formulario de creación esté validado sólo con JavaScript. Puedes agregar las validaciones que consideres. Por ejemplo: que el nombre de la raza no pueda contener números, o que el peso/altura mínimo no pueda ser mayor al máximo.
-
-<br />
-
----
-
-<br />
-
-### **🖱 TESTING**
-
-Ten en cuenta que en esta instancia no es obligatorio el desarrollo de testing para tu aplicación. De igual manera, te desafiamos a que los hagas, ¡ya que suman puntos!
-
--  Al menos tener un componente del frontend con sus tests respectivos.
--  Al menos tener dos rutas del backend con sus tests respectivos.
--  Al menos tener un modelo de la base de datos con sus tests respectivos.
-
-<br />
-
----
-
-<br />
-
-<img src="./dogs.jpg" alt="" width="1000px" />
+Nicolás García — [github.com/NicoGarcia12](https://github.com/NicoGarcia12)
