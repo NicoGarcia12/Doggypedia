@@ -29,10 +29,10 @@ describe('getTemperamentController', () => {
       }),
     });
     stub('../../src/helpers/BD/temperamentsBDHelper', {
-      temperamentsBDHelper: (temperament) =>
+      saveTemperamentsBDHelper: (temperaments) =>
         new Promise((resolve) => {
           setTimeout(() => {
-            storedTemperaments.add(temperament);
+            temperaments.forEach((temperament) => storedTemperaments.add(temperament));
             resolve();
           }, 20);
         }),

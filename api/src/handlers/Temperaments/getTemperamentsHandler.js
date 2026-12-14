@@ -4,7 +4,7 @@ const {
 
 const getTemperamentsHandler = async (req, res) => {
   try {
-    response = await getTemperamentController();
+    const response = await getTemperamentController();
     res.status(200).json(response);
   } catch (error) {
     res.status(500).json(error);

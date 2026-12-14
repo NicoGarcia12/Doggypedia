@@ -10,7 +10,8 @@ const stub = (file, exports) => {
   require.cache[id] = { id, filename: id, loaded: true, exports };
 };
 
-const apiDog = { id: 1, name: 'Affenpinscher' };
+const apiDogWithNumberId = { id: 1, name: 'Affenpinscher' };
+const apiDogWithStringId = { id: '1', name: 'Affenpinscher' };
 const storedDog = { id: '3f2b8c1e-7a4d-4e9b-9c1a-5d6e7f8a9b0c', name: 'Firulais' };
 const uuidSyntax = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -18,6 +19,7 @@ describe('GET /dogs/:id', () => {
   const savedModules = {};
   const previousDbUrl = process.env.DB_URL;
   let app;
+  let apiDogs;
 
   before(function () {
     this.timeout(10000);
@@ -27,7 +29,7 @@ describe('GET /dogs/:id', () => {
       delete require.cache[file];
     });
     stub('../../src/helpers/API/dogsAPIHelper', {
-      getDogsAPI: async () => ({ data: [apiDog] }),
+      getDogsAPI: async () => ({ data: apiDogs }),
     });
     stub('../../src/helpers/BD/dogsBDHelper', {
       // Postgres rejects any value that is not a uuid before looking the row up.
@@ -39,6 +41,10 @@ describe('GET /dogs/:id', () => {
       },
     });
     app = require('../../src/app.js');
+  });
+
+  beforeEach(() => {
+    apiDogs = [apiDogWithNumberId];
   });
 
   after(() => {
@@ -57,6 +63,14 @@ describe('GET /dogs/:id', () => {
     expect(response.status).to.equal(404);
   });
 
+  it('responds 404 for a numeric id that does not exist when TheDogAPI sends string ids', async () => {
+    apiDogs = [apiDogWithStringId];
+
+    const response = await request(app).get('/dogs/999999');
+
+    expect(response.status).to.equal(404);
+  });
+
   it('responds 404 for a UUID that does not exist', async () => {
     const response = await request(app).get('/dogs/0b9d6f1a-2c3e-4f5a-8b7c-9d0e1f2a3b4c');
 
@@ -70,10 +84,19 @@ describe('GET /dogs/:id', () => {
   });
 
   it('still returns the dog for an existing numeric id', async () => {
-    const response = await request(app).get(`/dogs/${apiDog.id}`);
+    const response = await request(app).get('/dogs/1');
 
     expect(response.status).to.equal(200);
-    expect(response.body).to.deep.equal(apiDog);
+    expect(response.body).to.deep.equal(apiDogWithNumberId);
+  });
+
+  it('returns the API dog when TheDogAPI sends its id as a string', async () => {
+    apiDogs = [apiDogWithStringId];
+
+    const response = await request(app).get('/dogs/1');
+
+    expect(response.status).to.equal(200);
+    expect(response.body).to.deep.equal(apiDogWithStringId);
   });
 
   it('still returns the dog for an existing UUID', async () => {

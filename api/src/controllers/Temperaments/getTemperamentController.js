@@ -1,6 +1,6 @@
 const { getDogsAPI } = require("../../helpers/API/dogsAPIHelper");
 const {
-  temperamentsBDHelper, loadTemperamentsBDHelper,
+  saveTemperamentsBDHelper, loadTemperamentsBDHelper,
 } = require("../../helpers/BD/temperamentsBDHelper");
 
 const getTemperamentController = async () => {
@@ -14,9 +14,7 @@ const getTemperamentController = async () => {
       });
     }
   });
-  await Promise.all(
-    [...temperaments].map((temperament) => temperamentsBDHelper(temperament))
-  );
+  await saveTemperamentsBDHelper([...temperaments]);
 
   return await loadTemperamentsBDHelper();
 };

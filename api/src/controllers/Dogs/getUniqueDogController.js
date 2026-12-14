@@ -19,7 +19,7 @@ const getUniqueDogAPIController = async (id) => {
   try {
     const response = await getDogsAPI();
     const dogsFromAPI = response.data;
-    const dogIdAPI = dogsFromAPI.find((dog) => dog.id === parseInt(id));
+    const dogIdAPI = dogsFromAPI.find((dog) => String(dog.id) === String(id));
     let output;
     if (dogIdAPI) {
       output = dogIdAPI;
