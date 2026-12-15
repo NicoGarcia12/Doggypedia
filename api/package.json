@@ -7,7 +7,7 @@
     "start": "node ./index.js",
     "test": "mocha --exit \"tests/**/*.spec.js\""
   },
-  "author": "Henry",
+  "author": "Nicolás García",
   "license": "ISC",
   "engines": {
     "node": ">=12.18.3",
