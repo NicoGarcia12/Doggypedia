@@ -57,7 +57,7 @@ const postDog = async (
     life_span,
     temperaments,
   });
-  relationsDogsTemperaments(newDog, temperaments);
+  await relationsDogsTemperaments(newDog, temperaments);
 };
 
 module.exports = {

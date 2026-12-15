@@ -1,22 +1,20 @@
 const { getDogsAPI } = require("../../helpers/API/dogsAPIHelper");
 const {
-  temperamentsBDHelper, loadTemperamentsBDHelper,
+  saveTemperamentsBDHelper, loadTemperamentsBDHelper,
 } = require("../../helpers/BD/temperamentsBDHelper");
 
 const getTemperamentController = async () => {
   let dogs = (await getDogsAPI()).data;
-  let temperaments = [];
+  const temperaments = new Set();
   dogs.forEach((dog) => {
     if (dog.temperament) {
       const dogTemperaments = dog.temperament.split(",").map((t) => t.trim());
       dogTemperaments.forEach((temperament) => {
-        temperaments.push(temperament);
+        temperaments.add(temperament);
       });
     }
   });
-  temperaments.forEach(async (temperament) => {
-    await temperamentsBDHelper(temperament);
-  });
+  await saveTemperamentsBDHelper([...temperaments]);
 
   return await loadTemperamentsBDHelper();
 };

@@ -7,8 +7,11 @@ const relationsDogsTemperaments = async (newDog, temperaments) => {
   await newDog.addTemperament(foundTemperaments);
 };
 
-const temperamentsBDHelper = async (temperament) => {
-  await Temperament.findOrCreate({ where: { name: temperament } });
+const saveTemperamentsBDHelper = async (temperaments) => {
+  await Temperament.bulkCreate(
+    temperaments.map((name) => ({ name })),
+    { ignoreDuplicates: true }
+  );
 };
 
 const loadTemperamentsBDHelper = async () => {
@@ -19,6 +22,6 @@ const loadTemperamentsBDHelper = async () => {
 
 module.exports = {
   relationsDogsTemperaments,
-  temperamentsBDHelper,
+  saveTemperamentsBDHelper,
   loadTemperamentsBDHelper,
 };
