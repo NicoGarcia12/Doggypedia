@@ -5,6 +5,25 @@
   gap: 30px;
 }
 
+.results {
+  position: relative;
+}
+
+.loadingOverlay {
+  position: absolute;
+  top: 1em;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+  background-color: black;
+  border: solid 1px #9bb61b;
+  border-radius: 20px;
+}
+
+.stale {
+  opacity: 0.4;
+}
+
 .pagination {
   margin-top: 1em;
   margin-bottom: 1em;

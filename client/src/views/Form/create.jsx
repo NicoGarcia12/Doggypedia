@@ -5,8 +5,9 @@ import { loadTemperaments } from "../../redux/actions";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import style from "./create.module.css";
-import { url } from "../../redux/actions";
-axios.defaults.baseURL = url;
+import Loading from "../../components/Loading/loading";
+import ErrorMessage from "../../components/ErrorMessage/errorMessage";
+import errorMessage from "../../utils/errorMessage";
 
 export default function Create() {
   const [newBreed, setNewBreed] = useState({
@@ -26,6 +27,10 @@ export default function Create() {
   const navigate = useNavigate();
   const [temperaments, setTemperaments] = useState([]);
   const allTemperaments = useSelector((state) => state.allTemperaments);
+  const temperamentsLoading = useSelector((state) => state.temperamentsLoading);
+  const temperamentsError = useSelector((state) => state.temperamentsError);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState(null);
 
   useEffect(() => {
     if (allTemperaments.length === 0) {
@@ -107,6 +112,8 @@ export default function Create() {
     if (errores && errores.length > 0) {
       alert("Debe llenar todos los campos de manera correcta");
     } else {
+      setSubmitting(true);
+      setSubmitError(null);
       axios
         .post("/dogs", newBreed)
         .then((response) => {
@@ -114,7 +121,13 @@ export default function Create() {
           navigate("/home");
         })
         .catch((error) => {
-          alert(error.error);
+          setSubmitting(false);
+          setSubmitError(
+            errorMessage(
+              error,
+              "Could not create the breed. Please try again later."
+            )
+          );
         });
     }
   };
@@ -236,6 +249,8 @@ export default function Create() {
           })}
         </select>
         <br />
+        {temperamentsLoading && <Loading text="Loading temperaments..." />}
+        {temperamentsError && <ErrorMessage text={temperamentsError} />}
         {errors.temperaments && (
           <span className={style.error}>{errors.temperaments}</span>
         )}
@@ -247,9 +262,10 @@ export default function Create() {
             </label>
           </div>
         ))}
+        {submitError && <ErrorMessage text={submitError} />}
         <div>
-          <button id="send" type="submit" disabled={hasErrors}>
-            Add
+          <button id="send" type="submit" disabled={hasErrors || submitting}>
+            {submitting ? "Adding..." : "Add"}
           </button>
         </div>
       </form>
