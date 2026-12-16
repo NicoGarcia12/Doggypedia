@@ -19,12 +19,12 @@ const getUniqueDogAPIController = async (id) => {
   try {
     const response = await getDogsAPI();
     const dogsFromAPI = response.data;
-    const dogIdAPI = dogsFromAPI.find((dog) => dog.id === parseInt(id));
+    const dogIdAPI = dogsFromAPI.find((dog) => String(dog.id) === String(id));
     let output;
     if (dogIdAPI) {
       output = dogIdAPI;
     } else {
-      throw new Error("Dogsasa not found");
+      throw new Error("Dog not found");
     }
     return output;
   } catch (error) {

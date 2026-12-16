@@ -1,21 +1,21 @@
 # Cómo se versiona y publica este proyecto
 
-Este repo usa un flujo `develop` → `release` → `master`.
+Este repo usa un flujo `develop` → `release` → `main`.
 
 ## Trabajo del día a día
 
-Todo el trabajo (features, fixes) se ramifica y mergea contra `develop`. `master` está protegida: nadie puede pushear directo ni mergear sin que exista un Pull Request (no hace falta que nadie lo apruebe, pero sí que exista). Todavía no hay CI configurado en este repo, así que por ahora alcanza con el PR — si en algún momento se agrega CI, conviene sumarlo como check obligatorio acá también.
+Todo el trabajo (features, fixes) se ramifica y mergea contra `develop`. `main` está protegida: nadie puede pushear directo ni mergear sin que exista un Pull Request (no hace falta que nadie lo apruebe, pero sí que exista). El workflow `CI` (`.github/workflows/ci.yml`) corre build y tests de la API y del cliente en cada PR; conviene exigir sus checks (`api`, `client`) en la protección de `main`.
 
 ## Cómo cortar un release
 
 1. Andá a la pestaña **Actions** del repo → workflow **"Cut Release"** → botón **"Run workflow"** (rama: `develop`).
    - También se puede disparar por consola: `gh workflow run cut-release.yml --repo NicoGarcia12/Doggypedia --ref develop`.
 2. El workflow, solo:
-   - Calcula la próxima versión mirando los commits desde el último tag (`feat` = minor, `fix` = patch, `BREAKING CHANGE` = major). **La primera release siempre es `1.0.0`**, sin importar qué diga el cálculo.
+   - Calcula la próxima versión con los títulos de los PRs mergeados a `develop` desde el último release (`feat` = minor, `fix` = patch, `BREAKING CHANGE` = major). Sin tags todavía, la versión es la de `initial_tag` en `cliff.toml` (`1.0.0`).
    - Crea la rama `release/X.Y.Z`, ya con el número puesto.
    - Genera/actualiza `CHANGELOG.md` (formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)), separado en `Added` / `Fixed` / `Changed` / etc.
-   - Bumpea la versión en `api/package.json` y `client/package.json`.
-   - Abre el PR `release/X.Y.Z → master`.
+   - No toca la versión de `api/package.json` ni de `client/package.json`: la versión del proyecto es la del tag y el `CHANGELOG.md`.
+   - Abre el PR `release/X.Y.Z → main`.
 3. Revisá el PR (podés editar el `CHANGELOG.md` a mano si algo quedó raro) y mergealo cuando quieras.
 
 ## Qué pasa al mergear el release
@@ -24,7 +24,7 @@ Automático, sin que hagas nada más:
 
 - Se crea el tag `vX.Y.Z`.
 - Se publica el **Release** en GitHub con la sección nueva del changelog como notas.
-- `master` se mergea de vuelta a `develop`, para que no se desincronicen.
+- `main` se mergea de vuelta a `develop`, para que no se desincronicen.
 
 ## Para que el changelog salga bien
 

@@ -1,22 +1,27 @@
+const { ValidationError } = require("sequelize");
 const { Dog, conn } = require("../../src/db.js");
 const { expect } = require("chai");
 
+const PUG_IMAGE = "https://example.com/dogs/pug.jpg";
+
 describe("Dog model", () => {
-  before(() =>
-    conn.authenticate().catch((err) => {
-      console.error("Unable to connect to the database:", err);
-    })
-  );
+  before(() => conn.authenticate());
+  after(() => conn.close());
   describe("Validators", () => {
-    beforeEach(() => Dog.sync({ force: true }));
+    beforeEach(() => conn.sync({ force: true }));
     describe("name", () => {
-      it("should throw an error if name is null", (done) => {
-        Dog.create({})
-          .then(() => done(new Error("It requires a valid name")))
-          .catch(() => done());
+      it("should throw an error if name is null", async () => {
+        const error = await Dog.create({ image: PUG_IMAGE }).then(
+          () => null,
+          (err) => err
+        );
+        expect(error).to.be.instanceOf(ValidationError);
+        expect(error.errors.map((item) => item.path)).to.include("name");
       });
-      it("should work when its a valid name", () => {
-        Dog.create({ name: "Pug" });
+      it("should work when its a valid name", async () => {
+        const dog = await Dog.create({ name: "Pug", image: PUG_IMAGE });
+        expect(dog.name).to.equal("Pug");
+        expect(await Dog.count()).to.equal(1);
       });
     });
   });

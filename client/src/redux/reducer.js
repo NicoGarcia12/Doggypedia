@@ -7,6 +7,10 @@ import {
   LOAD_TEMPERAMENTS,
   SEARCH_NAME,
   COMBINED_FILTERS,
+  DOGS_PENDING,
+  DOGS_ERROR,
+  TEMPERAMENTS_PENDING,
+  TEMPERAMENTS_ERROR,
 } from "./actions";
 
 const initialState = {
@@ -19,10 +23,26 @@ const initialState = {
     temperamentChosen: "",
     originChosen: "",
   },
+  dogsPending: 0,
+  dogsError: null,
+  temperamentsLoading: false,
+  temperamentsError: null,
 };
 
 const rootReducer = (state = initialState, action) => {
   switch (action.type) {
+    case DOGS_PENDING:
+      return {
+        ...state,
+        dogsPending: state.dogsPending + 1,
+        dogsError: null,
+      };
+    case DOGS_ERROR:
+      return {
+        ...state,
+        dogsPending: state.dogsPending - 1,
+        dogsError: action.payload,
+      };
     case PETICION_DOGS:
       return {
         ...state,
@@ -30,28 +50,37 @@ const rootReducer = (state = initialState, action) => {
         copyAllDogs: action.payload.sort((a, b) =>
           a.name.localeCompare(b.name)
         ),
+        dogsPending: state.dogsPending - 1,
+        dogsError: null,
       };
     case SEARCH_NAME:
-      if (action.payload === "Dog not found") {
-        return {
-          ...state,
-          copyAllDogs: [],
-          searchName: action.payload,
-        };
-      } else {
-        return {
-          ...state,
-          copyAllDogs: action.payload.sort((a, b) =>
-            a.name.localeCompare(b.name)
-          ),
-        };
-      }
+      return {
+        ...state,
+        copyAllDogs: action.payload.sort((a, b) =>
+          a.name.localeCompare(b.name)
+        ),
+        dogsPending: state.dogsPending - 1,
+        dogsError: null,
+      };
     case CHANGE_PAGE:
       return { ...state, currentPage: action.payload };
+    case TEMPERAMENTS_PENDING:
+      return {
+        ...state,
+        temperamentsLoading: true,
+        temperamentsError: null,
+      };
+    case TEMPERAMENTS_ERROR:
+      return {
+        ...state,
+        temperamentsLoading: false,
+        temperamentsError: action.payload,
+      };
     case LOAD_TEMPERAMENTS:
       return {
         ...state,
         allTemperaments: action.payload,
+        temperamentsLoading: false,
       };
     case COMBINED_FILTERS:
       let filtered = [...state.allDogs];
@@ -93,6 +122,7 @@ const rootReducer = (state = initialState, action) => {
         ...state,
         filtersChosen: action.payload,
         copyAllDogs: filtered,
+        dogsError: state.allDogs.length === 0 ? state.dogsError : null,
       };
 
     case ORDER:
